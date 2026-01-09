@@ -1,6 +1,8 @@
+
 import { GoogleGenAI, Type } from "@google/genai";
 import { DailyPlan, UserProfile, MasterResponse } from "../types";
 
+// Always use process.env.API_KEY directly for initialization as per guidelines
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 // System instruction for the "Spartan Commander" persona
@@ -21,6 +23,7 @@ Quando generi il piano:
 `;
 
 export const generateInitialPlan = async (user: UserProfile): Promise<DailyPlan> => {
+  // Using gemini-3-flash-preview for general task
   const model = "gemini-3-flash-preview";
   
   const prompt = `
@@ -97,9 +100,8 @@ export const generateInitialPlan = async (user: UserProfile): Promise<DailyPlan>
       }
     });
 
-    let text = response.text || "";
-    // CRITICAL FIX: Sanitize Markdown code blocks to prevent crash
-    text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+    // Extracting text output directly from .text property
+    const text = response.text || "";
 
     if (text) {
       return JSON.parse(text) as DailyPlan;
@@ -112,6 +114,7 @@ export const generateInitialPlan = async (user: UserProfile): Promise<DailyPlan>
 };
 
 export const chatWithMaster = async (history: string[], message: string): Promise<MasterResponse> => {
+  // Using gemini-3-pro-preview for complex reasoning task
   const model = "gemini-3-pro-preview"; 
   
   try {
@@ -124,6 +127,7 @@ export const chatWithMaster = async (history: string[], message: string): Promis
       }
     });
 
+    // Access text property directly
     const text = response.text || "Silenzio nell'Agoge.";
     const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
     
@@ -141,7 +145,7 @@ export const chatWithMaster = async (history: string[], message: string): Promis
 
   } catch (error) {
     console.error("Chat error:", error);
-    return { message: "Le linee di comunicazione con Sparta sono interrotte." };
+    return { message: "Le linee di comunicazione con Sparta sono interrotte. Verifica la connessione." };
   }
 };
 
